@@ -1,8 +1,9 @@
 import { Link } from 'react-router';
-import { CalendarClock, ChartColumn, ChartColumnStacked, ChartLine, ChevronRight, Hourglass, ListChecks, PiggyBank, TrendingDown } from 'lucide-react';
+import { CalendarClock, ChartColumn, ChartColumnStacked, ChartLine, ChevronRight, Hourglass, ListChecks, PiggyBank, Sparkles, TrendingDown } from 'lucide-react';
 import { PHONE, useMediaQuery } from '../../lib/media';
-import { useCurrency } from '../../lib/profile';
-import { addMonths, formatDate } from '../../lib/dates';
+import { useCurrency, useProfile } from '../../lib/profile';
+import { addMonths, formatDate, todayInZone } from '../../lib/dates';
+import { latestReviewYear } from '../year-in-review/queries';
 import { Amount } from '../../ui/Amount';
 import { Comparison } from '../../ui/Comparison';
 import { EmptyState } from '../../ui/EmptyState';
@@ -29,6 +30,7 @@ import { ReportHead, monthEnd, share, useReportRange } from './ReportParts';
 // The filters live in the address and travel with every link from here.
 export function ReportsPage() {
   const currency = useCurrency();
+  const reviewYear = latestReviewYear(todayInZone(useProfile().data?.timezone));
   const report = useReportRange();
   const { range, compareFrom, accountIds, search, against } = report;
   const summary = useReportSummary(range.from, range.to, compareFrom, accountIds);
@@ -307,6 +309,20 @@ export function ReportsPage() {
                   <span className="report-figure">
                     <Amount minor={end?.net_worth_minor ?? 0} currency={currency} />
                     <small>{end ? monthEnd(end.month) : ''}</small>
+                  </span>
+                  <ChevronRight className="row-chevron" strokeWidth={1.75} aria-hidden />
+                </Link>
+              </li>
+              <li>
+                <Link className="row-button" to={`/year-in-review/${reviewYear}`}>
+                  <Sparkles className="row-icon" strokeWidth={1.75} aria-hidden />
+                  <span className="row-label row-grow">
+                    Year in review
+                    <small>Your year in money as a story, with music</small>
+                  </span>
+                  <span className="report-figure">
+                    {reviewYear}
+                    <small>play</small>
                   </span>
                   <ChevronRight className="row-chevron" strokeWidth={1.75} aria-hidden />
                 </Link>

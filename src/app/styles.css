@@ -5524,3 +5524,368 @@ button.month-cal-day:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- Year in review ----------
+   A year as a story: full-screen cards, one at a time, dark ones alternating
+   with Stone. The dark cards borrow the dark tokens through .theme-dark. */
+.yir-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--sunk);
+  color: var(--ink);
+  overflow: hidden;
+}
+.yir-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+.yir-frame {
+  position: relative;
+  width: min(430px, 100vw);
+  height: min(880px, 100dvh);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-float);
+  background: var(--ground);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.yir-message {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  user-select: text;
+}
+.yir-side {
+  width: var(--space-11);
+  height: var(--space-11);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.yir-side:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+@media (max-width: 767px) {
+  .yir-frame { border-radius: 0; box-shadow: none; }
+  .yir-side { display: none; }
+}
+
+/* chrome: progress bars, the name, and the buttons, in the current card's ink */
+.yir-chrome {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  padding: var(--space-3) var(--space-3) 0;
+  color: var(--ink);
+  background: transparent;
+  pointer-events: none;
+}
+.yir-bars {
+  display: flex;
+  gap: var(--space-1);
+}
+.yir-bars i {
+  flex: 1;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  overflow: hidden;
+}
+.yir-bars b {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--ink);
+}
+.yir-bars b.is-full { width: 100%; }
+.yir-bars b.is-running { animation: yir-fill linear forwards; }
+@keyframes yir-fill { from { width: 0; } to { width: 100%; } }
+.yir-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  padding-left: var(--space-1);
+  font-size: 13px;
+  font-weight: 600;
+}
+.yir-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.yir-tools { display: inline-flex; pointer-events: auto; }
+.yir-icon {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* tap zones: the left third goes back, the rest goes on */
+.yir-tap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.yir-tap.is-back { left: 0; width: 30%; }
+.yir-tap.is-next { right: 0; width: 70%; }
+
+/* cards sit over the tap zones but let taps through, except on controls */
+.yir-card {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 76px 28px 36px;
+  background: var(--ground);
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.985);
+  transition: opacity 450ms var(--ease-spring), transform 550ms var(--ease-spring), visibility 0s 450ms;
+}
+.yir-card.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 450ms var(--ease-spring), transform 550ms var(--ease-spring);
+}
+.yir-card.is-gone { transform: translateY(-16px) scale(0.985); }
+.yir-card button { pointer-events: auto; }
+.yir-card > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 500ms var(--ease-spring), transform 600ms var(--ease-spring);
+}
+.yir-card.is-on > * { opacity: 1; transform: none; }
+.yir-card.is-on > :nth-child(2) { transition-delay: 120ms; }
+.yir-card.is-on > :nth-child(3) { transition-delay: 300ms; }
+.yir-card.is-on > :nth-child(4) { transition-delay: 500ms; }
+.yir-card.is-on > :nth-child(5) { transition-delay: 700ms; }
+.yir-card.is-on > :nth-child(n + 6) { transition-delay: 900ms; }
+
+/* type */
+.yir-kicker {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.yir-h1, .yir-h2 { margin: 0; font-weight: 700; letter-spacing: -0.03em; }
+.yir-h1 { font-size: clamp(36px, 10.5vw, 50px); line-height: 1.04; }
+.yir-h2 { font-size: clamp(28px, 8vw, 36px); line-height: 1.08; }
+.yir-big, .yir-huge {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  align-self: flex-start;
+}
+.yir-big { font-size: clamp(40px, 12.5vw, 58px); letter-spacing: -0.03em; }
+.yir-huge { font-size: clamp(80px, 28vw, 124px); letter-spacing: -0.05em; line-height: 0.92; }
+.yir-h2 + .yir-big { margin-top: var(--space-3); }
+.yir-unit { font-size: 24px; letter-spacing: -0.01em; }
+.yir-big.bracket, .yir-huge.bracket { padding: 8px 14px; margin-left: -14px; }
+.yir-big.bracket::before, .yir-big.bracket::after,
+.yir-huge.bracket::before, .yir-huge.bracket::after { width: 14px; height: 14px; }
+.yir-bracket-inline.bracket { padding: 0 10px; margin: 0 2px; }
+.yir-lede {
+  margin: 14px 0 0;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.yir-lede b { color: var(--ink); font-weight: 600; }
+.yir-foot {
+  margin: auto 0 0;
+  padding-top: var(--space-4);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.yir-grow { flex: 1; min-height: var(--space-3); }
+
+/* grouped list */
+.yir-list {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+}
+.yir-list li {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 16px;
+  font-size: 15px;
+}
+.yir-list-plain li { grid-template-columns: 1fr auto; }
+.yir-list li + li { border-top: 1px solid var(--line); }
+.yir-rank { color: var(--ink-3); font-weight: 600; }
+.yir-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yir-name small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--ink-3); }
+.yir-figure { text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.yir-cta {
+  align-self: flex-start;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 14px 26px;
+  background: var(--blue);
+  color: var(--on-blue);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.yir-cta.is-quiet { background: var(--sunk); color: var(--ink); }
+.yir-actions { display: flex; gap: var(--space-2); }
+.yir-years { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-6); }
+.yir-years button {
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  background: var(--sunk);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.yir-years button[aria-pressed='true'] { background: var(--ink); color: var(--ground); }
+
+/* charts and keys: money in is ink, money out is grey, blue is only "now" */
+.yir-chart { display: block; width: 100%; height: auto; margin-top: 20px; }
+.yir-chart text { font-size: 11px; fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.yir-chart text.is-now { fill: var(--blue); font-weight: 600; }
+.yir-in { fill: var(--in); }
+.yir-out { fill: var(--out); }
+.yir-fix { fill: var(--fix); }
+.yir-end { fill: var(--ink); }
+.yir-area { fill: var(--sunk); }
+.yir-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.yir-days {
+  display: grid;
+  grid-template-columns: repeat(31, 1fr);
+  gap: 3px;
+  margin-top: 22px;
+}
+.yir-days i { aspect-ratio: 1; border-radius: var(--radius-xs); background: var(--sunk); }
+.yir-days i.is-on { background: var(--ink); }
+.yir-days i.is-streak { background: var(--blue); }
+.yir-legend { display: flex; gap: var(--space-4); margin: 12px 0 0; font-size: 13px; color: var(--ink-3); }
+.yir-key::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: var(--radius-xs);
+  vertical-align: -1px;
+}
+.yir-key-ink::before, .yir-key-in::before { background: var(--in); }
+.yir-key-out::before { background: var(--out); }
+.yir-key-blue::before { background: var(--blue); }
+.yir-key-sunk::before { background: var(--sunk); }
+.yir-share {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin-top: 26px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.yir-share i { display: block; flex-basis: 0; }
+.yir-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: var(--radius-xs);
+}
+/* the spectrum in its own order: dark first, through the blues, to greys */
+.yir-sw-1 { background: var(--spectrum-1); }
+.yir-sw-2 { background: var(--spectrum-3); }
+.yir-sw-3 { background: var(--spectrum-4); }
+.yir-sw-4 { background: var(--spectrum-6); }
+.yir-sw-5 { background: var(--spectrum-7); }
+.yir-sw-6 { background: var(--spectrum-8); }
+.yir-sw-7 { background: var(--spectrum-5); }
+.yir-sw-8 { background: var(--spectrum-2); }
+
+.yir-traits { list-style: none; margin: 26px 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.yir-traits li { padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface); }
+.yir-traits b { display: block; font-size: 16px; }
+.yir-traits span { font-size: 14px; color: var(--ink-2); }
+
+.yir-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: 22px; }
+.yir-tile {
+  display: flex;
+  flex-direction: column;
+  min-height: 92px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.yir-tile > span { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.yir-tile b { margin-top: auto; font-size: 19px; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; align-self: flex-start; }
+.yir-tile small { margin-top: 3px; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* short screens: tighter type and rows, so every card fits */
+@media (max-height: 760px) {
+  .yir-card { padding-top: 66px; padding-bottom: 24px; }
+  .yir-huge { font-size: clamp(68px, 22vw, 100px); }
+  .yir-big { font-size: clamp(36px, 11vw, 50px); }
+  .yir-h1 { font-size: clamp(32px, 9vw, 42px); }
+  .yir-lede { font-size: 16px; margin-top: 10px; }
+  .yir-list { margin-top: 14px; }
+  .yir-list li { padding: 9px 16px; }
+  .yir-chart { margin-top: 12px; }
+}
+
+/* Overview: the invitation, in December and January */
+.yir-invite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--ground);
+  color: var(--ink);
+}
+.yir-invite-text { flex: 1; min-width: 0; }
+.yir-invite-text strong { display: block; font-size: 17px; letter-spacing: -0.01em; }
+.yir-invite-text span { font-size: 14px; color: var(--ink-2); }
+.yir-invite .yir-cta { align-self: center; padding: 10px 18px; font-size: 15px; text-decoration: none; }

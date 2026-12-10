@@ -79,7 +79,9 @@
   }
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+/* a dark panel inside a light screen: the Year in review story cards */
+.theme-dark {
   --ground: #12110F; --surface: #1C1B18; --sunk: #26241F; --line: #302D28; --line-strong: #7D776D;
   --ink: #EEECE7; --ink-2: #B3AEA5; --ink-3: #948F86;
   --blue: #6F8BFF; --blue-soft: #1A2040; --on-blue: #12110F; --fix: #6F8BFF;

@@ -16,6 +16,7 @@ import { hasSeenTour, useTour } from '../tour/Tour';
 import { navTarget } from '../tour/steps';
 import { PHONE, useMediaQuery } from '../../lib/media';
 import { ComingUp, WideOverview } from './WideOverview';
+import { YearInReviewInvite } from '../year-in-review/YearInReviewInvite';
 
 // Where you stand, in one screen. A wide screen gets WideOverview: what
 // stands out, this month in one band, then three columns. A phone gets the
@@ -54,6 +55,8 @@ export function OverviewPage() {
       {notice && <Notice tone="ok">{notice}</Notice>}
 
       {accounts.isError && <Notice tone="err">{dataErrorMessage(accounts.error)}</Notice>}
+
+      {!firstRun && !accounts.isPending && <YearInReviewInvite today={today} />}
 
       {/* Until the accounts land there is no net worth to state. Standing in
           with $0.00 would be the first thing this screen says, and it would
