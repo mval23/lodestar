@@ -1223,6 +1223,46 @@ await test('user E sets up cards, a loan and repeating expenses', async () => {
   }
 });
 
+await test('year_in_review tells E\'s 2025 from its first entry on Sep 1, every figure summed by hand', async () => {
+  const y = (await asUser(E, `select public.year_in_review(2025, '2026-03-10') as y`)).rows[0].y;
+  eq([y.from, y.through, y.span_days], ['2025-09-01', '2025-12-31', 122], 'the span starts at the first entry');
+  // Each month: salary, to fund, groceries, streaming, loan payment; a card
+  // payment from Oct 3; rent from October; gym from November; cafe in December.
+  eq([y.entries, y.logged_days.length, y.streak_days, y.streak_ends, y.no_spend_days], [29, 26, 3, '2025-12-03', 108], 'showing up');
+  eq([num(y.money_in_minor), num(y.money_out_minor), num(y.typical_month_out_minor), y.income_count], [1200000, 473996, 118499, 4], 'in and out');
+  eq(y.income_sources.map((x) => [x.label, x.count, num(x.total_minor)]), [['Salary', 4, 1200000]], 'income sources');
+  eq(y.groups.map((g) => [g.label, num(g.total_minor)]), [['Uncategorized', 473996]], 'no categories, one group');
+  eq([y.top_categories, y.category_count], [[], 0], 'no categories ranked');
+  eq(y.most_played.map((p) => [p.label, p.count, num(p.total_minor)]),
+     [['Groceries run', 4, 160000], ['Streaming', 4, 3996], ['Rent', 3, 300000], ['Gym', 2, 9000], ['Cafe', 1, 1000]],
+     'most played: count first, then money');
+  // The median expense is 22,250: Streaming is the small repeat; Gym, at two, is too rare.
+  eq(y.treats.map((x) => [x.label, x.count, num(x.total_minor)]), [['Streaming', 4, 3996]], 'a small repeated purchase');
+  // Rent (three times), groceries and streaming (four) repeat, so the big one is a one-off.
+  eq(y.biggest.map((b) => [b.label, b.on, num(b.amount_minor)]),
+     [['Gym', '2025-11-15', 4500], ['Gym', '2025-12-15', 4500], ['Cafe', '2025-12-12', 1000]], 'the biggest one-offs');
+  eq([y.smallest.label, y.smallest.on], ['Streaming', '2025-09-10'], 'the smallest');
+  eq(y.months.map((m) => [m.month, num(m.money_in_minor), num(m.money_out_minor), num(m.saved_minor)]), [
+    ['2025-09-01', 300000, 40999, 10000],
+    ['2025-10-01', 300000, 140999, 10000],
+    ['2025-11-01', 300000, 145499, 10000],
+    ['2025-12-01', 300000, 146499, 10000],
+  ], 'months from the first entry');
+  eq([num(y.saved_minor), y.months_saved, y.month_count, y.steadiest_funds, y.steadiest_deposits], [40000, 4, 4, ['E goal'], 4], 'savings');
+  eq(y.funds.map((f) => [f.label, f.count, num(f.total_minor)]), [['E goal', 4, 40000]], 'funds');
+  // Opening balances 500,000 + 20,000 − 1,200,000; then 1,200,000 in and 473,996 out.
+  eq([num(y.net_worth_start_minor), num(y.net_worth_end_minor)], [-680000, 46004], 'net worth');
+  eq(y.weekdays.reduce((s, w) => s + w.count, 0), 14, 'every expense falls on one weekday');
+});
+
+await test('year_in_review shows A nothing of E\'s, and the year underway runs to today', async () => {
+  const y = (await asUser(A, `select public.year_in_review(2025, '2026-03-10') as y`)).rows[0].y;
+  assert(!JSON.stringify(y).includes('Groceries run') && !JSON.stringify(y).includes('E goal'), "A sees none of E's rows");
+  const now = (await asUser(E, `select public.year_in_review(2026, '2026-03-10') as y`)).rows[0].y;
+  eq([now.from, now.through, now.months.length], ['2026-01-01', '2026-03-10', 3], 'Jan 1 to today');
+  eq(num(now.typical_month_out_minor), 144749, 'a typical month counts January and February only');
+});
+
 await test('possible_recurring finds steady repeating expenses, and leaves out bills and uneven ones', async () => {
   const rows = (await asUser(E, `select description, typical_minor, yearly_minor, months_seen, run_months, last_on::text as last,
                                         confidence, found, found_yearly_minor
@@ -1621,6 +1661,7 @@ await test('anon cannot call any RPC', async () => {
     `select * from public.account_outflows(gen_random_uuid(), '2026-01-01', '2026-04-01')`,
     `select * from public.account_summary(gen_random_uuid(), '2026-01-01', '2026-04-01')`,
     `select * from public.recurring_item_history(gen_random_uuid())`,
+    `select public.year_in_review(2026)`,
   ]) {
     await expectError(asAnon(call), /permission denied/, call);
   }

@@ -27,6 +27,7 @@ import { RunwayReportPage } from '../features/reports/RunwayReportPage';
 import { SavingsReportPage } from '../features/reports/SavingsReportPage';
 import { SpendingReportPage } from '../features/reports/SpendingReportPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
+import { YearInReviewPage } from '../features/year-in-review/YearInReviewPage';
 import { OverviewPage } from '../features/overview/OverviewPage';
 import { ActivityPage } from '../features/transactions/ActivityPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
@@ -55,6 +56,10 @@ export const routes: RouteObject[] = [
       {
         element: <RequireAuth />,
         children: [
+          // Year in review fills the screen, like a story, so it sits outside
+          // the app's frame of sidebar and tab bar.
+          { path: '/year-in-review', element: <YearInReviewPage /> },
+          { path: '/year-in-review/:year', element: <YearInReviewPage /> },
           {
             element: <AppLayout />,
             children: [

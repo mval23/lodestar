@@ -20,7 +20,8 @@ vi.mock('../accounts/queries', async (importOriginal) => {
 });
 vi.mock('../reports/queries', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../reports/queries')>();
-  return { ...actual, useNetWorth: () => useNetWorth() };
+  // No activity: the Year in review invitation stays out of these tests.
+  return { ...actual, useNetWorth: () => useNetWorth(), useFirstActivityMonth: () => ({ data: null }) };
 });
 vi.mock('../bills/queries', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../bills/queries')>();

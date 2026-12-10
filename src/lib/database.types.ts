@@ -465,6 +465,10 @@ export type Database = {
       };
     };
     Functions: {
+      year_in_review: {
+        Args: { p_year: number; p_today?: string };
+        Returns: Json;
+      };
       recurring_costs: {
         Args: { p_today?: string };
         Returns: {
